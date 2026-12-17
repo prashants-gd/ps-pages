@@ -3,64 +3,294 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Origin page</title>
+<title>Your request's journey | ps.globaldots.cftenant.com</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color: #222; }
-  h1 { margin-bottom: 4px; }
-  .sub { color: #666; margin-top: 0; }
-  table { border-collapse: collapse; width: 100%; margin-top: 16px; }
-  td { border: 1px solid #ddd; padding: 8px; vertical-align: top; }
-  td:first-child { font-weight: 600; width: 32%; background: #fafafa; }
-  .ok { color: #1a7f37; } .warn { color: #b35900; }
-  code { background: #f2f2f2; padding: 1px 4px; border-radius: 3px; }
+  :root { --bg:#0f1419; --card:#182029; --line:#2a3542; --text:#e6edf3; --muted:#8b98a5;
+          --cf:#f6821f; --gh:#a371f7; --fastly:#e5484d; --ok:#3fb950; --you:#58a6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,sans-serif; line-height:1.45; }
+  main { max-width:960px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  h2 { font-size:18px; margin:0 0 12px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:20px; }
+  .status { display:inline-block; padding:4px 10px; border-radius:999px; font-size:13px; background:#222; }
+  .status.ok { background:rgba(63,185,80,.15); color:var(--ok); }
+  .status.warn { background:rgba(246,130,31,.15); color:var(--cf); }
+
+  /* journey */
+  .journey { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; }
+  .hop { flex:1 1 200px; border:1px solid var(--line); border-radius:10px; padding:14px; background:#121a22; }
+  .hop .who { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  .hop .big { font-size:20px; font-weight:700; margin:4px 0; }
+  .hop .small { font-size:13px; color:var(--muted); }
+  .hop.you { border-top:3px solid var(--you); }
+  .hop.cf  { border-top:3px solid var(--cf); }
+  .hop.gh  { border-top:3px solid var(--gh); }
+  .arrow { align-self:center; color:var(--muted); font-size:22px; }
+  @media (max-width:700px){ .arrow { transform:rotate(90deg); width:100%; text-align:center; } }
+
+  /* latency */
+  .bars { display:flex; align-items:flex-end; gap:6px; height:90px; margin:10px 0; }
+  .bar { flex:1; background:var(--cf); border-radius:4px 4px 0 0; min-height:2px; position:relative; transition:height .3s; }
+  .bar span { position:absolute; top:-18px; left:0; right:0; text-align:center; font-size:11px; color:var(--muted); }
+  .stats { display:flex; gap:24px; flex-wrap:wrap; font-size:14px; }
+  .stats b { font-size:20px; display:block; }
+  button { background:var(--cf); color:#111; border:0; border-radius:8px; padding:8px 14px; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+
+  /* tables */
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td { border-top:1px solid var(--line); padding:8px 6px; vertical-align:top; }
+  td.k { font-family:ui-monospace,Consolas,monospace; white-space:nowrap; }
+  td.v { font-family:ui-monospace,Consolas,monospace; word-break:break-all; }
+  td.d { color:var(--muted); font-size:13px; }
+  .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; margin-right:6px; font-family:system-ui,sans-serif; }
+  .tag.cf { background:rgba(246,130,31,.18); color:var(--cf); }
+  .tag.gh { background:rgba(163,113,247,.18); color:var(--gh); }
+  .tag.fastly { background:rgba(229,72,77,.18); color:var(--fastly); }
+  .tag.http { background:#24303c; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .kv { background:#121a22; border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .kv .k2 { font-size:12px; color:var(--muted); }
+  .kv .v2 { font-size:16px; font-weight:600; margin-top:2px; word-break:break-word; }
+  code { background:#24303c; padding:1px 5px; border-radius:4px; }
+  footer { color:var(--muted); font-size:13px; text-align:center; margin-top:32px; }
 </style>
 </head>
 <body>
-<h1>Hello from the ORIGIN</h1>
-<p class="sub">This file is hosted on GitHub Pages. Cloudflare (zone ps.globaldots.cftenant.com) sits in front of it.</p>
+<main>
+  <h1>Your request's journey</h1>
+  <p class="sub">Live data about how this page reached you through Cloudflare. Nothing is stored or sent anywhere.</p>
+  <p><span id="status" class="status">Asking the Cloudflare edge...</span></p>
 
-<p id="status">Asking Cloudflare for <code>/cdn-cgi/trace</code>...</p>
-<table id="trace" hidden></table>
+  <!-- 1. Journey -->
+  <section class="card">
+    <h2>1. The path your request took</h2>
+    <div class="journey">
+      <div class="hop you">
+        <div class="who">You</div>
+        <div class="big" id="j-you">...</div>
+        <div class="small" id="j-you2"></div>
+      </div>
+      <div class="arrow">&#10140;</div>
+      <div class="hop cf">
+        <div class="who">Cloudflare edge</div>
+        <div class="big" id="j-cf">...</div>
+        <div class="small" id="j-cf2"></div>
+      </div>
+      <div class="arrow">&#10140;</div>
+      <div class="hop gh">
+        <div class="who">Origin</div>
+        <div class="big" id="j-gh">GitHub Pages</div>
+        <div class="small" id="j-gh2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Latency -->
+  <section class="card">
+    <h2>2. How fast is your nearest Cloudflare data center?</h2>
+    <p class="sub" style="margin-bottom:8px">Each bar is one round trip from your browser to the edge (<code>/cdn-cgi/trace</code>). The origin is not involved, so this is pure "you to Cloudflare" time.</p>
+    <div class="bars" id="bars"></div>
+    <div class="stats">
+      <div><b id="s-min">-</b>fastest</div>
+      <div><b id="s-avg">-</b>average</div>
+      <div><b id="s-max">-</b>slowest</div>
+    </div>
+    <p style="margin:14px 0 0"><button id="again">Run again</button></p>
+  </section>
+
+  <!-- 3. Response headers -->
+  <section class="card">
+    <h2>3. Headers this page was delivered with</h2>
+    <p class="sub" style="margin-bottom:8px">Read live from this page's own response. The tag shows which system added each one.</p>
+    <table id="hdrs"><tbody></tbody></table>
+  </section>
+
+  <!-- 4. Ray ID -->
+  <section class="card">
+    <h2>4. Your Ray ID</h2>
+    <div class="grid">
+      <div class="kv"><div class="k2">Ray ID</div><div class="v2" id="ray">-</div></div>
+      <div class="kv"><div class="k2">Data center in the Ray ID</div><div class="v2" id="ray-colo">-</div></div>
+    </div>
+    <p class="d" style="color:var(--muted);font-size:13px;margin:12px 0 0">Every request through Cloudflare gets a unique Ray ID. The part after the dash is the data center that handled it. Give this ID to Cloudflare support to trace exactly this request.</p>
+  </section>
+
+  <!-- 5. Browser -->
+  <section class="card">
+    <h2>5. What your browser says about you</h2>
+    <div class="grid" id="browser"></div>
+  </section>
+
+  <!-- 6. Raw trace -->
+  <section class="card">
+    <h2>6. Raw edge trace</h2>
+    <table id="trace"><tbody></tbody></table>
+  </section>
+
+  <footer>Served from GitHub Pages (repo ps-pages), delivered by Cloudflare. Zone ps.globaldots.cftenant.com.</footer>
+</main>
 
 <script>
-// /cdn-cgi/trace is answered by the Cloudflare edge (not by GitHub) on any proxied hostname.
-// If this page is opened directly on github.io, there is no Cloudflare in the path, so it fails.
-const labels = {
-  ip:    "Your IP (what origins get in CF-Connecting-IP)",
-  colo:  "Cloudflare data center (IATA code)",
-  loc:   "Your country (CF-IPCountry)",
-  tls:   "TLS version (browser to Cloudflare)",
-  http:  "HTTP version (browser to Cloudflare)",
-  h:     "Hostname you requested",
-  visit_scheme: "Scheme (CF-Visitor)",
-  warp:  "Cloudflare WARP",
-  sni:   "SNI sent by browser",
-  ts:    "Edge timestamp",
-  uag:   "User-Agent",
-  fl:    "Front-line server id"
+// ---- reference data -------------------------------------------------------
+const COLOS = {
+  DEL:"New Delhi", BOM:"Mumbai", MAA:"Chennai", BLR:"Bengaluru", CCU:"Kolkata", HYD:"Hyderabad",
+  AMD:"Ahmedabad", COK:"Kochi", NAG:"Nagpur", IXC:"Chandigarh", PAT:"Patna", BBI:"Bhubaneswar",
+  KTM:"Kathmandu", CMB:"Colombo", DAC:"Dhaka", KHI:"Karachi", DXB:"Dubai", SIN:"Singapore",
+  HKG:"Hong Kong", NRT:"Tokyo", KIX:"Osaka", ICN:"Seoul", SYD:"Sydney", MEL:"Melbourne",
+  LHR:"London", MAN:"Manchester", CDG:"Paris", FRA:"Frankfurt", AMS:"Amsterdam", MAD:"Madrid",
+  MXP:"Milan", ZRH:"Zurich", VIE:"Vienna", WAW:"Warsaw", ARN:"Stockholm", DUB:"Dublin",
+  TLV:"Tel Aviv", IST:"Istanbul", JNB:"Johannesburg", CAI:"Cairo", LOS:"Lagos",
+  IAD:"Ashburn", EWR:"Newark", JFK:"New York", ORD:"Chicago", ATL:"Atlanta", DFW:"Dallas",
+  MIA:"Miami", LAX:"Los Angeles", SJC:"San Jose", SEA:"Seattle", YYZ:"Toronto", GRU:"Sao Paulo"
+};
+const HDR_INFO = {
+  "server":            ["cf",     "Who answered you. 'cloudflare' means the edge served the response."],
+  "cf-ray":            ["cf",     "Unique request ID. Suffix = data center."],
+  "cf-cache-status":   ["cf",     "Cache result at the edge: HIT, MISS, DYNAMIC (not cacheable by default), BYPASS, EXPIRED..."],
+  "age":               ["http",   "Seconds this copy has been sitting in a cache."],
+  "cache-control":     ["gh",     "Caching instructions from the origin (GitHub sets max-age=600)."],
+  "expires":           ["gh",     "Older way of saying when the copy goes stale."],
+  "last-modified":     ["gh",     "When this file was last published to GitHub Pages."],
+  "etag":              ["gh",     "Fingerprint of the file version. Used for 304 Not Modified checks."],
+  "x-github-request-id":["gh",    "GitHub's own request ID, proof the origin was GitHub."],
+  "x-github-edge-region":["gh",   "Region of GitHub's edge that served Cloudflare."],
+  "x-served-by":       ["fastly", "Fastly cache node. GitHub Pages runs on Fastly, so there are two CDNs in a row here."],
+  "x-cache":           ["fastly", "Fastly cache result (HIT/MISS)."],
+  "x-cache-hits":      ["fastly", "How many times Fastly served this copy."],
+  "x-timer":           ["fastly", "Fastly timing info."],
+  "x-fastly-request-id":["fastly","Fastly's request ID."],
+  "via":               ["fastly", "Proxies the response passed through (varnish = Fastly)."],
+  "x-proxy-cache":     ["gh",     "GitHub Pages proxy cache result."],
+  "content-type":      ["http",   "What kind of file this is."],
+  "content-encoding":  ["cf",     "Compression used (br = Brotli, gzip). Cloudflare can compress for you."],
+  "vary":              ["http",   "Which request headers change the response (affects caching)."],
+  "strict-transport-security":["http","HSTS: browser must use HTTPS for this site for max-age seconds."],
+  "access-control-allow-origin":["gh","CORS: which sites may read this response from JavaScript."],
+  "alt-svc":           ["cf",     "Advertises HTTP/3 (QUIC) support so the browser can upgrade."],
+  "nel":               ["cf",     "Network Error Logging: browser reports connection failures."],
+  "report-to":         ["cf",     "Where the browser sends those reports."],
+  "speculation-rules": ["cf",     "Cloudflare Speed Brain: lets the browser prefetch likely next pages."],
+  "date":              ["http",   "When the response was generated."]
+};
+const TAG_NAME = { cf:"Cloudflare", gh:"GitHub", fastly:"Fastly", http:"HTTP" };
+const TRACE_INFO = {
+  fl:"Cloudflare front-line server id", h:"Hostname you asked for", ip:"Your public IP (what origins get in CF-Connecting-IP)",
+  ts:"Edge timestamp (Unix)", visit_scheme:"http or https (CF-Visitor)", uag:"Your User-Agent", colo:"Data center (IATA airport code)",
+  sliver:"Internal routing slice", http:"HTTP version, browser to Cloudflare", loc:"Your country (CF-IPCountry)",
+  tls:"TLS version, browser to Cloudflare", sni:"SNI: plaintext = normal, encrypted = ECH, off = none",
+  warp:"Cloudflare WARP on/off", gateway:"Cloudflare Gateway on/off", rbi:"Remote Browser Isolation on/off", kex:"TLS key exchange (X25519MLKEM768 = post-quantum)"
 };
 
-fetch("/cdn-cgi/trace", { cache: "no-store" })
-  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
-  .then(text => {
-    const table = document.getElementById("trace");
-    text.trim().split("\n").forEach(line => {
-      const i = line.indexOf("=");
-      const key = line.slice(0, i), val = line.slice(i + 1);
-      const row = table.insertRow();
-      row.insertCell().textContent = labels[key] ? labels[key] + " [" + key + "]" : key;
-      row.insertCell().textContent = val;
-    });
-    table.hidden = false;
-    const s = document.getElementById("status");
-    s.className = "ok";
-    s.textContent = "Served through Cloudflare. Live values from the edge:";
-  })
-  .catch(err => {
-    const s = document.getElementById("status");
-    s.className = "warn";
-    s.textContent = "Not served through Cloudflare (" + err.message + "). You are probably on github.io directly.";
+// ---- helpers (textContent only: values come from the network) -------------
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function flag(cc) { return /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => 0x1F1A5 + c.charCodeAt(0))) : ""; }
+function colo(code) { return COLOS[code] ? COLOS[code] + " (" + code + ")" : code; }
+function setStatus(cls, text) { const s = $("status"); s.className = "status " + cls; s.textContent = text; }
+
+async function getTrace() {
+  const r = await fetch("/cdn-cgi/trace?t=" + Date.now(), { cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const out = {};
+  (await r.text()).trim().split("\n").forEach(l => { const i = l.indexOf("="); out[l.slice(0, i)] = l.slice(i + 1); });
+  return out;
+}
+
+// ---- 1 + 6: trace ---------------------------------------------------------
+async function showTrace() {
+  const t = await getTrace();
+  $("j-you").textContent = (flag(t.loc) + " " + (t.loc || "")).trim();
+  $("j-you2").textContent = "IP " + t.ip + (t.warp && t.warp !== "off" ? " · WARP " + t.warp : "");
+  $("j-cf").textContent = colo(t.colo);
+  $("j-cf2").textContent = (t.tls || "") + " · " + (t.http || "") + (t.kex ? " · " + t.kex : "");
+  const body = $("trace").tBodies[0];
+  Object.entries(t).forEach(([k, v]) => {
+    const tr = body.insertRow();
+    tr.appendChild(el("td", "k", k)); tr.appendChild(el("td", "v", v)); tr.appendChild(el("td", "d", TRACE_INFO[k] || ""));
   });
+  return t;
+}
+
+// ---- 2: latency -----------------------------------------------------------
+async function runLatency() {
+  const btn = $("again"); btn.disabled = true;
+  const bars = $("bars"); bars.textContent = "";
+  const N = 8, times = [];
+  const els = Array.from({ length: N }, () => { const b = el("div", "bar"); b.appendChild(el("span")); bars.appendChild(b); return b; });
+  for (let i = 0; i < N; i++) {
+    const t0 = performance.now();
+    try { await fetch("/cdn-cgi/trace?p=" + Date.now() + i, { cache: "no-store" }); } catch (e) { continue; }
+    const ms = performance.now() - t0; times.push(ms);
+    const max = Math.max(...times, 50);
+    times.forEach((v, j) => { els[j].style.height = Math.max(4, v / max * 80) + "px"; els[j].firstChild.textContent = Math.round(v); });
+  }
+  if (times.length) {
+    const r = v => Math.round(v) + " ms";
+    $("s-min").textContent = r(Math.min(...times));
+    $("s-avg").textContent = r(times.reduce((a, b) => a + b, 0) / times.length);
+    $("s-max").textContent = r(Math.max(...times));
+  }
+  btn.disabled = false;
+}
+$("again").addEventListener("click", runLatency);
+
+// ---- 3 + 4: this page's response headers ----------------------------------
+async function showHeaders() {
+  const r = await fetch(location.href, { method: "HEAD", cache: "no-store" });
+  const body = $("hdrs").tBodies[0];
+  const list = [...r.headers.entries()].sort((a, b) => {
+    const order = { cf: 0, gh: 1, fastly: 2, http: 3 };
+    return (order[(HDR_INFO[a[0]] || ["http"])[0]] - order[(HDR_INFO[b[0]] || ["http"])[0]]) || a[0].localeCompare(b[0]);
+  });
+  list.forEach(([k, v]) => {
+    const info = HDR_INFO[k] || ["http", ""];
+    const tr = body.insertRow();
+    const kc = el("td", "k"); kc.appendChild(el("span", "tag " + info[0], TAG_NAME[info[0]])); kc.appendChild(document.createTextNode(k));
+    tr.appendChild(kc); tr.appendChild(el("td", "v", v)); tr.appendChild(el("td", "d", info[1]));
+  });
+  const ray = r.headers.get("cf-ray");
+  if (ray) { $("ray").textContent = ray; $("ray-colo").textContent = colo(ray.split("-").pop()); }
+  const ghId = r.headers.get("x-github-request-id"), fastly = r.headers.get("x-served-by");
+  $("j-gh2").textContent = [ghId ? "GitHub request " + ghId.split(":")[0] : "", fastly ? "via Fastly " + fastly.replace(/^cache-/, "") : "",
+                            r.headers.get("cf-cache-status") ? "Cloudflare cache: " + r.headers.get("cf-cache-status") : ""].filter(Boolean).join(" · ");
+  return !!ray;
+}
+
+// ---- 5: browser -----------------------------------------------------------
+function showBrowser() {
+  const c = navigator.connection || {};
+  const items = [
+    ["Time zone", Intl.DateTimeFormat().resolvedOptions().timeZone],
+    ["Local time", new Date().toLocaleString()],
+    ["Languages", (navigator.languages || [navigator.language]).join(", ")],
+    ["Screen", screen.width + " × " + screen.height + " @" + (window.devicePixelRatio || 1) + "x"],
+    ["Network type (browser estimate)", c.effectiveType ? c.effectiveType + (c.downlink ? " · ~" + c.downlink + " Mbps" : "") : "not exposed by this browser"],
+    ["CPU threads", navigator.hardwareConcurrency || "unknown"],
+    ["Cookies enabled", navigator.cookieEnabled ? "yes" : "no"],
+    ["Do Not Track", navigator.doNotTrack === "1" ? "on" : "off"]
+  ];
+  const g = $("browser");
+  items.forEach(([k, v]) => { const d = el("div", "kv"); d.appendChild(el("div", "k2", k)); d.appendChild(el("div", "v2", String(v))); g.appendChild(d); });
+}
+
+// ---- run ------------------------------------------------------------------
+showBrowser();
+(async () => {
+  let viaCf = false;
+  try { viaCf = await showHeaders(); } catch (e) {}
+  try {
+    await showTrace();
+    setStatus("ok", "Delivered through Cloudflare. All values below are live.");
+    runLatency();
+  } catch (e) {
+    setStatus("warn", "Not served through Cloudflare (" + e.message + "). Open https://ps.globaldots.cftenant.com/headers/ instead.");
+    $("j-you").textContent = $("j-cf").textContent = "n/a";
+    $("again").disabled = true;
+  }
+})();
 </script>
 </body>
 </html>
