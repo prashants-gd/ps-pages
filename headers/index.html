@@ -89,16 +89,6 @@
   .dec-out .t { font-size:18px; font-weight:700; }
   .dec-out .side { display:inline-block; margin:6px 0; }
 
-  /* quiz */
-  .q { border-top:1px solid var(--line); padding:14px 0; }
-  .q:first-of-type { border-top:0; }
-  .q .qt { font-weight:600; margin-bottom:8px; }
-  .opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px; }
-  .opts button { text-align:left; background:#121a22; color:var(--text); border:1px solid var(--line); font-weight:400; }
-  .opts button.right { border-color:var(--ok); background:rgba(63,185,80,.15); }
-  .opts button.wrong { border-color:var(--bad); background:rgba(248,81,73,.12); }
-  .q .why { margin-top:8px; font-size:14px; color:var(--muted); }
-  .scorebar { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
   footer { color:var(--muted); font-size:13px; text-align:center; margin-top:32px; }
 </style>
 </head>
@@ -109,7 +99,7 @@
   <p><span id="status" class="status">Asking the Cloudflare edge...</span></p>
   <nav>
     <a href="#report">Report card</a><a href="#path">Path</a><a href="#replay">Replay</a><a href="#speed">Speed</a>
-    <a href="#headers">Headers</a><a href="#decoder">Error decoder</a><a href="#quiz">Quiz</a><a href="#raw">Raw trace</a>
+    <a href="#headers">Headers</a><a href="#decoder">Error decoder</a><a href="#raw">Raw trace</a>
   </nav>
 
   <section class="card" id="report">
@@ -170,13 +160,6 @@
     </div>
     <div class="chips" id="chips"></div>
     <div class="dec-out" id="dec-out"><span style="color:var(--muted)">Pick a code above.</span></div>
-  </section>
-
-  <section class="card" id="quiz">
-    <div class="scorebar"><h2 style="margin:0">L2 practice quiz</h2><b id="qscore">0 / 0</b></div>
-    <p class="sub" style="margin-bottom:6px">Questions based on things you can see on this very page.</p>
-    <div id="qs"></div>
-    <p style="margin:12px 0 0"><button class="ghost" id="qreset">Start over</button></p>
   </section>
 
   <section class="card">
@@ -265,24 +248,6 @@ const ERRORS = {
   "1101":["Worker threw exception","Workers","A Cloudflare Worker on this route crashed at runtime."],
   "1102":["Worker exceeded resource limits","Workers","The Worker ran out of CPU time or memory."]
 };
-const QUIZ = [
-  ["Under Strict SSL, error 526 means...", ["The origin is powered off","The origin certificate is invalid for this hostname","The DNS record is missing","You hit a rate limit"], 1,
-   "526 = Cloudflare reached the origin, but its certificate failed validation (expired, self-signed or wrong name)."],
-  ["This page shows cf-cache-status: DYNAMIC. Why?", ["The origin is down","Cloudflare does not cache HTML by default","The cache was purged","Caching is disabled for the zone"], 1,
-   "By default Cloudflare caches static file types (images, CSS, JS), not HTML. A Cache Rule can change that."],
-  ["Which header should an origin log to get the real visitor IP?", ["The TCP source address","Via","CF-Connecting-IP","Server"], 2,
-   "The TCP source is a Cloudflare IP. Cloudflare puts the visitor's IP in CF-Connecting-IP (and X-Forwarded-For)."],
-  ["A proxied CNAME points to another Cloudflare customer's hostname. Visitors see...", ["1016","1014","522","1020"], 1,
-   "1014 CNAME Cross-User Banned: proxying into another Cloudflare account's hostname is blocked by default."],
-  ["API reads work, but writes fail with 403 code 9109. What do you fix?", ["Rotate the token","The token's permission: Read to Edit","The zone plan","The DNS TTL"], 1,
-   "403 = authenticated but not allowed. A Read-only permission is the usual cause."],
-  ["How can ps.globaldots.cftenant.com (the zone apex) be a CNAME?", ["It can't, it must be an A record","CNAME flattening","Origin Rules","DNSSEC"], 1,
-   "Cloudflare resolves the CNAME target itself and answers with A/AAAA records: CNAME flattening."],
-  ["Which rule type changes the Host header sent to the origin?", ["Cache Rule","Origin Rule","Response header Transform Rule","Page Shield"], 1,
-   "Origin Rules can override the Host header, DNS target, SNI and port. Enterprise can override Host to any name."],
-  ["Your Ray ID ends in -DEL. That tells you...", ["The origin is in Delhi","The request was handled by the New Delhi data center","You are on WARP","The request was blocked"], 1,
-   "The Ray ID suffix is the IATA code of the Cloudflare data center that handled the request."]
-];
 
 // ===== helpers (textContent only: values come from the network) =============
 const $ = id => document.getElementById(id);
@@ -440,30 +405,6 @@ Object.keys(ERRORS).forEach(c => { const b = el("button", "ghost", c); b.addEven
 $("dec-go").addEventListener("click", () => decode($("dec-in").value));
 $("dec-in").addEventListener("keydown", e => { if (e.key === "Enter") decode($("dec-in").value); });
 
-// ===== quiz ================================================================
-function buildQuiz() {
-  const box = $("qs"); box.textContent = "";
-  let answered = 0, right = 0;
-  const upd = () => $("qscore").textContent = right + " / " + answered + (answered === QUIZ.length ? (right === QUIZ.length ? "  perfect!" : "  done") : "");
-  QUIZ.forEach(([q, opts, ans, why], qi) => {
-    const d = el("div", "q"); d.appendChild(el("div", "qt", (qi + 1) + ". " + q));
-    const o = el("div", "opts"), w = el("div", "why");
-    opts.forEach((txt, i) => {
-      const b = el("button", null, txt);
-      b.addEventListener("click", () => {
-        if (d.dataset.done) return; d.dataset.done = 1; answered++;
-        if (i === ans) right++; else b.className = "wrong";
-        o.children[ans].className = "right";
-        w.textContent = (i === ans ? "Correct. " : "Not quite. ") + why; upd();
-      });
-      o.appendChild(b);
-    });
-    d.appendChild(o); d.appendChild(w); box.appendChild(d);
-  });
-  upd();
-}
-$("qreset").addEventListener("click", buildQuiz);
-
 // ===== browser =============================================================
 function showBrowser() {
   const c = navigator.connection || {};
@@ -481,7 +422,6 @@ function showBrowser() {
 
 // ===== run =================================================================
 showBrowser();
-buildQuiz();
 (async () => {
   try { await showHeaders(); } catch (e) {}
   try {
