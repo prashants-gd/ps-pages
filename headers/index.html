@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Origin page</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color: #222; }
+  h1 { margin-bottom: 4px; }
+  .sub { color: #666; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin-top: 16px; }
+  td { border: 1px solid #ddd; padding: 8px; vertical-align: top; }
+  td:first-child { font-weight: 600; width: 32%; background: #fafafa; }
+  .ok { color: #1a7f37; } .warn { color: #b35900; }
+  code { background: #f2f2f2; padding: 1px 4px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<h1>Hello from the ORIGIN</h1>
+<p class="sub">This file is hosted on GitHub Pages. Cloudflare (zone ps.globaldots.cftenant.com) sits in front of it.</p>
+
+<p id="status">Asking Cloudflare for <code>/cdn-cgi/trace</code>...</p>
+<table id="trace" hidden></table>
+
+<script>
+// /cdn-cgi/trace is answered by the Cloudflare edge (not by GitHub) on any proxied hostname.
+// If this page is opened directly on github.io, there is no Cloudflare in the path, so it fails.
+const labels = {
+  ip:    "Your IP (what origins get in CF-Connecting-IP)",
+  colo:  "Cloudflare data center (IATA code)",
+  loc:   "Your country (CF-IPCountry)",
+  tls:   "TLS version (browser to Cloudflare)",
+  http:  "HTTP version (browser to Cloudflare)",
+  h:     "Hostname you requested",
+  visit_scheme: "Scheme (CF-Visitor)",
+  warp:  "Cloudflare WARP",
+  sni:   "SNI sent by browser",
+  ts:    "Edge timestamp",
+  uag:   "User-Agent",
+  fl:    "Front-line server id"
+};
+
+fetch("/cdn-cgi/trace", { cache: "no-store" })
+  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+  .then(text => {
+    const table = document.getElementById("trace");
+    text.trim().split("\n").forEach(line => {
+      const i = line.indexOf("=");
+      const key = line.slice(0, i), val = line.slice(i + 1);
+      const row = table.insertRow();
+      row.insertCell().textContent = labels[key] ? labels[key] + " [" + key + "]" : key;
+      row.insertCell().textContent = val;
+    });
+    table.hidden = false;
+    const s = document.getElementById("status");
+    s.className = "ok";
+    s.textContent = "Served through Cloudflare. Live values from the edge:";
+  })
+  .catch(err => {
+    const s = document.getElementById("status");
+    s.className = "warn";
+    s.textContent = "Not served through Cloudflare (" + err.message + "). You are probably on github.io directly.";
+  });
+</script>
+</body>
+</html>
