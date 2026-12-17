@@ -6,17 +6,31 @@
 <title>Your request's journey | ps.globaldots.cftenant.com</title>
 <style>
   :root { --bg:#0f1419; --card:#182029; --line:#2a3542; --text:#e6edf3; --muted:#8b98a5;
-          --cf:#f6821f; --gh:#a371f7; --fastly:#e5484d; --ok:#3fb950; --you:#58a6ff; }
+          --cf:#f6821f; --gh:#a371f7; --fastly:#e5484d; --ok:#3fb950; --bad:#f85149; --you:#58a6ff; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,sans-serif; line-height:1.45; }
   main { max-width:960px; margin:0 auto; padding:32px 16px 64px; }
-  h1 { font-size:28px; margin:0 0 4px; }
+  h1 { font-size:30px; margin:0 0 4px; }
   h2 { font-size:18px; margin:0 0 12px; }
   .sub { color:var(--muted); margin:0 0 24px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:20px; }
   .status { display:inline-block; padding:4px 10px; border-radius:999px; font-size:13px; background:#222; }
   .status.ok { background:rgba(63,185,80,.15); color:var(--ok); }
   .status.warn { background:rgba(246,130,31,.15); color:var(--cf); }
+  nav { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 20px; }
+  nav a { color:var(--muted); text-decoration:none; font-size:13px; border:1px solid var(--line); padding:4px 10px; border-radius:999px; }
+  nav a:hover { color:var(--text); border-color:var(--cf); }
+
+  /* report card */
+  .score-wrap { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .grade { width:120px; height:120px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+           font-size:44px; font-weight:800; border:6px solid var(--line); flex:0 0 auto; transition:border-color .4s, color .4s; }
+  .checks { list-style:none; padding:0; margin:0; flex:1 1 320px; }
+  .checks li { padding:6px 0; border-top:1px solid var(--line); display:flex; gap:10px; }
+  .checks li:first-child { border-top:0; }
+  .checks .ic { width:22px; flex:0 0 auto; font-weight:700; }
+  .checks .ic.y { color:var(--ok); } .checks .ic.n { color:var(--bad); }
+  .checks small { display:block; color:var(--muted); }
 
   /* journey */
   .journey { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; }
@@ -30,13 +44,23 @@
   .arrow { align-self:center; color:var(--muted); font-size:22px; }
   @media (max-width:700px){ .arrow { transform:rotate(90deg); width:100%; text-align:center; } }
 
+  /* terminal */
+  .term { background:#05080b; border:1px solid var(--line); border-radius:10px; padding:14px 16px; min-height:120px;
+          font-family:ui-monospace,Consolas,monospace; font-size:13px; white-space:pre-wrap; word-break:break-all; }
+  .term .dim { color:#5c6b7a; } .term .req { color:var(--you); } .term .cf { color:var(--cf); }
+  .term .gh { color:var(--gh); } .term .res { color:var(--ok); }
+  .cursor { display:inline-block; width:8px; background:var(--text); animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+
   /* latency */
-  .bars { display:flex; align-items:flex-end; gap:6px; height:90px; margin:10px 0; }
+  .bars { display:flex; align-items:flex-end; gap:6px; height:90px; margin:18px 0 10px; }
   .bar { flex:1; background:var(--cf); border-radius:4px 4px 0 0; min-height:2px; position:relative; transition:height .3s; }
   .bar span { position:absolute; top:-18px; left:0; right:0; text-align:center; font-size:11px; color:var(--muted); }
   .stats { display:flex; gap:24px; flex-wrap:wrap; font-size:14px; }
   .stats b { font-size:20px; display:block; }
+  .physics { background:#121a22; border-left:3px solid var(--you); padding:10px 12px; border-radius:6px; margin-top:14px; font-size:14px; }
   button { background:var(--cf); color:#111; border:0; border-radius:8px; padding:8px 14px; font-weight:600; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
   button:disabled { opacity:.5; cursor:default; }
 
   /* tables */
@@ -55,6 +79,26 @@
   .kv .k2 { font-size:12px; color:var(--muted); }
   .kv .v2 { font-size:16px; font-weight:600; margin-top:2px; word-break:break-word; }
   code { background:#24303c; padding:1px 5px; border-radius:4px; }
+
+  /* decoder */
+  .dec-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .dec-row input { background:#05080b; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:16px; width:120px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .chips button { padding:4px 10px; font-size:13px; }
+  .dec-out { margin-top:14px; padding:14px; border-radius:10px; background:#121a22; border:1px solid var(--line); min-height:60px; }
+  .dec-out .t { font-size:18px; font-weight:700; }
+  .dec-out .side { display:inline-block; margin:6px 0; }
+
+  /* quiz */
+  .q { border-top:1px solid var(--line); padding:14px 0; }
+  .q:first-of-type { border-top:0; }
+  .q .qt { font-weight:600; margin-bottom:8px; }
+  .opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px; }
+  .opts button { text-align:left; background:#121a22; color:var(--text); border:1px solid var(--line); font-weight:400; }
+  .opts button.right { border-color:var(--ok); background:rgba(63,185,80,.15); }
+  .opts button.wrong { border-color:var(--bad); background:rgba(248,81,73,.12); }
+  .q .why { margin-top:8px; font-size:14px; color:var(--muted); }
+  .scorebar { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
   footer { color:var(--muted); font-size:13px; text-align:center; margin-top:32px; }
 </style>
 </head>
@@ -63,70 +107,85 @@
   <h1>Your request's journey</h1>
   <p class="sub">Live data about how this page reached you through Cloudflare. Nothing is stored or sent anywhere.</p>
   <p><span id="status" class="status">Asking the Cloudflare edge...</span></p>
+  <nav>
+    <a href="#report">Report card</a><a href="#path">Path</a><a href="#replay">Replay</a><a href="#speed">Speed</a>
+    <a href="#headers">Headers</a><a href="#decoder">Error decoder</a><a href="#quiz">Quiz</a><a href="#raw">Raw trace</a>
+  </nav>
 
-  <!-- 1. Journey -->
-  <section class="card">
-    <h2>1. The path your request took</h2>
-    <div class="journey">
-      <div class="hop you">
-        <div class="who">You</div>
-        <div class="big" id="j-you">...</div>
-        <div class="small" id="j-you2"></div>
-      </div>
-      <div class="arrow">&#10140;</div>
-      <div class="hop cf">
-        <div class="who">Cloudflare edge</div>
-        <div class="big" id="j-cf">...</div>
-        <div class="small" id="j-cf2"></div>
-      </div>
-      <div class="arrow">&#10140;</div>
-      <div class="hop gh">
-        <div class="who">Origin</div>
-        <div class="big" id="j-gh">GitHub Pages</div>
-        <div class="small" id="j-gh2"></div>
-      </div>
+  <section class="card" id="report">
+    <h2>Your connection report card</h2>
+    <div class="score-wrap">
+      <div class="grade" id="grade">?</div>
+      <ul class="checks" id="checks"></ul>
     </div>
   </section>
 
-  <!-- 2. Latency -->
-  <section class="card">
-    <h2>2. How fast is your nearest Cloudflare data center?</h2>
-    <p class="sub" style="margin-bottom:8px">Each bar is one round trip from your browser to the edge (<code>/cdn-cgi/trace</code>). The origin is not involved, so this is pure "you to Cloudflare" time.</p>
+  <section class="card" id="path">
+    <h2>The path your request took</h2>
+    <div class="journey">
+      <div class="hop you"><div class="who">You</div><div class="big" id="j-you">...</div><div class="small" id="j-you2"></div></div>
+      <div class="arrow">&#10140;</div>
+      <div class="hop cf"><div class="who">Cloudflare edge</div><div class="big" id="j-cf">...</div><div class="small" id="j-cf2"></div></div>
+      <div class="arrow">&#10140;</div>
+      <div class="hop gh"><div class="who">Origin</div><div class="big" id="j-gh">GitHub Pages</div><div class="small" id="j-gh2"></div></div>
+    </div>
+  </section>
+
+  <section class="card" id="replay">
+    <h2>Replay: what happened in the last second</h2>
+    <p class="sub" style="margin-bottom:10px">Your real request, step by step, built from live values.</p>
+    <div class="term" id="term"></div>
+    <p style="margin:12px 0 0"><button class="ghost" id="replay-btn">Replay</button></p>
+  </section>
+
+  <section class="card" id="speed">
+    <h2>How fast is your nearest Cloudflare data center?</h2>
+    <p class="sub" style="margin-bottom:0">Each bar is one round trip from your browser to the edge (<code>/cdn-cgi/trace</code>). The origin is not involved.</p>
     <div class="bars" id="bars"></div>
     <div class="stats">
       <div><b id="s-min">-</b>fastest</div>
       <div><b id="s-avg">-</b>average</div>
       <div><b id="s-max">-</b>slowest</div>
     </div>
+    <div class="physics" id="physics">Measuring...</div>
     <p style="margin:14px 0 0"><button id="again">Run again</button></p>
   </section>
 
-  <!-- 3. Response headers -->
-  <section class="card">
-    <h2>3. Headers this page was delivered with</h2>
+  <section class="card" id="headers">
+    <h2>Headers this page was delivered with</h2>
     <p class="sub" style="margin-bottom:8px">Read live from this page's own response. The tag shows which system added each one.</p>
     <table id="hdrs"><tbody></tbody></table>
-  </section>
-
-  <!-- 4. Ray ID -->
-  <section class="card">
-    <h2>4. Your Ray ID</h2>
-    <div class="grid">
-      <div class="kv"><div class="k2">Ray ID</div><div class="v2" id="ray">-</div></div>
+    <div class="grid" style="margin-top:16px">
+      <div class="kv"><div class="k2">Your Ray ID</div><div class="v2" id="ray">-</div></div>
       <div class="kv"><div class="k2">Data center in the Ray ID</div><div class="v2" id="ray-colo">-</div></div>
     </div>
-    <p class="d" style="color:var(--muted);font-size:13px;margin:12px 0 0">Every request through Cloudflare gets a unique Ray ID. The part after the dash is the data center that handled it. Give this ID to Cloudflare support to trace exactly this request.</p>
   </section>
 
-  <!-- 5. Browser -->
+  <section class="card" id="decoder">
+    <h2>Cloudflare error decoder</h2>
+    <p class="sub" style="margin-bottom:10px">Saw a Cloudflare error page? Type the code to see what it means and whose side to check.</p>
+    <div class="dec-row">
+      <input id="dec-in" inputmode="numeric" maxlength="4" placeholder="e.g. 522">
+      <button id="dec-go">Decode</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="dec-out" id="dec-out"><span style="color:var(--muted)">Pick a code above.</span></div>
+  </section>
+
+  <section class="card" id="quiz">
+    <div class="scorebar"><h2 style="margin:0">L2 practice quiz</h2><b id="qscore">0 / 0</b></div>
+    <p class="sub" style="margin-bottom:6px">Questions based on things you can see on this very page.</p>
+    <div id="qs"></div>
+    <p style="margin:12px 0 0"><button class="ghost" id="qreset">Start over</button></p>
+  </section>
+
   <section class="card">
-    <h2>5. What your browser says about you</h2>
+    <h2>What your browser says about you</h2>
     <div class="grid" id="browser"></div>
   </section>
 
-  <!-- 6. Raw trace -->
-  <section class="card">
-    <h2>6. Raw edge trace</h2>
+  <section class="card" id="raw">
+    <h2>Raw edge trace</h2>
     <table id="trace"><tbody></tbody></table>
   </section>
 
@@ -134,7 +193,7 @@
 </main>
 
 <script>
-// ---- reference data -------------------------------------------------------
+// ===== reference data =======================================================
 const COLOS = {
   DEL:"New Delhi", BOM:"Mumbai", MAA:"Chennai", BLR:"Bengaluru", CCU:"Kolkata", HYD:"Hyderabad",
   AMD:"Ahmedabad", COK:"Kochi", NAG:"Nagpur", IXC:"Chandigarh", PAT:"Patna", BBI:"Bhubaneswar",
@@ -147,49 +206,92 @@ const COLOS = {
   MIA:"Miami", LAX:"Los Angeles", SJC:"San Jose", SEA:"Seattle", YYZ:"Toronto", GRU:"Sao Paulo"
 };
 const HDR_INFO = {
-  "server":            ["cf",     "Who answered you. 'cloudflare' means the edge served the response."],
-  "cf-ray":            ["cf",     "Unique request ID. Suffix = data center."],
-  "cf-cache-status":   ["cf",     "Cache result at the edge: HIT, MISS, DYNAMIC (not cacheable by default), BYPASS, EXPIRED..."],
-  "age":               ["http",   "Seconds this copy has been sitting in a cache."],
-  "cache-control":     ["gh",     "Caching instructions from the origin (GitHub sets max-age=600)."],
-  "expires":           ["gh",     "Older way of saying when the copy goes stale."],
-  "last-modified":     ["gh",     "When this file was last published to GitHub Pages."],
-  "etag":              ["gh",     "Fingerprint of the file version. Used for 304 Not Modified checks."],
-  "x-github-request-id":["gh",    "GitHub's own request ID, proof the origin was GitHub."],
-  "x-github-edge-region":["gh",   "Region of GitHub's edge that served Cloudflare."],
-  "x-served-by":       ["fastly", "Fastly cache node. GitHub Pages runs on Fastly, so there are two CDNs in a row here."],
-  "x-cache":           ["fastly", "Fastly cache result (HIT/MISS)."],
-  "x-cache-hits":      ["fastly", "How many times Fastly served this copy."],
-  "x-timer":           ["fastly", "Fastly timing info."],
+  "server":["cf","Who answered you. 'cloudflare' means the edge served the response."],
+  "cf-ray":["cf","Unique request ID. Suffix = data center."],
+  "cf-cache-status":["cf","Edge cache result: HIT, MISS, DYNAMIC (not cacheable by default), BYPASS, EXPIRED..."],
+  "age":["http","Seconds this copy has been sitting in a cache."],
+  "cache-control":["gh","Caching instructions from the origin (GitHub sets max-age=600)."],
+  "expires":["gh","Older way of saying when the copy goes stale."],
+  "last-modified":["gh","When this file was last published to GitHub Pages."],
+  "etag":["gh","Fingerprint of the file version, used for 304 Not Modified checks."],
+  "x-github-request-id":["gh","GitHub's own request ID: proof the origin was GitHub."],
+  "x-github-edge-region":["gh","Region of GitHub's edge that answered Cloudflare."],
+  "x-served-by":["fastly","Fastly cache node. GitHub Pages runs on Fastly: two CDNs in a row."],
+  "x-cache":["fastly","Fastly cache result (HIT/MISS)."],
+  "x-cache-hits":["fastly","How many times Fastly served this copy."],
+  "x-timer":["fastly","Fastly timing info."],
   "x-fastly-request-id":["fastly","Fastly's request ID."],
-  "via":               ["fastly", "Proxies the response passed through (varnish = Fastly)."],
-  "x-proxy-cache":     ["gh",     "GitHub Pages proxy cache result."],
-  "content-type":      ["http",   "What kind of file this is."],
-  "content-encoding":  ["cf",     "Compression used (br = Brotli, gzip). Cloudflare can compress for you."],
-  "vary":              ["http",   "Which request headers change the response (affects caching)."],
+  "via":["fastly","Proxies the response passed through (varnish = Fastly)."],
+  "x-proxy-cache":["gh","GitHub Pages proxy cache result."],
+  "content-type":["http","What kind of file this is."],
+  "content-encoding":["cf","Compression used (br = Brotli, gzip)."],
+  "vary":["http","Which request headers change the response (affects caching)."],
   "strict-transport-security":["http","HSTS: browser must use HTTPS for this site for max-age seconds."],
   "access-control-allow-origin":["gh","CORS: which sites may read this response from JavaScript."],
-  "alt-svc":           ["cf",     "Advertises HTTP/3 (QUIC) support so the browser can upgrade."],
-  "nel":               ["cf",     "Network Error Logging: browser reports connection failures."],
-  "report-to":         ["cf",     "Where the browser sends those reports."],
-  "speculation-rules": ["cf",     "Cloudflare Speed Brain: lets the browser prefetch likely next pages."],
-  "date":              ["http",   "When the response was generated."]
+  "alt-svc":["cf","Advertises HTTP/3 (QUIC) so the browser can upgrade."],
+  "nel":["cf","Network Error Logging: browser reports connection failures."],
+  "report-to":["cf","Where the browser sends those reports."],
+  "speculation-rules":["cf","Cloudflare Speed Brain: lets the browser prefetch likely next pages."],
+  "date":["http","When the response was generated."]
 };
 const TAG_NAME = { cf:"Cloudflare", gh:"GitHub", fastly:"Fastly", http:"HTTP" };
 const TRACE_INFO = {
-  fl:"Cloudflare front-line server id", h:"Hostname you asked for", ip:"Your public IP (what origins get in CF-Connecting-IP)",
+  fl:"Cloudflare front-line server id", h:"Hostname you asked for", ip:"Your public IP (origins get it in CF-Connecting-IP)",
   ts:"Edge timestamp (Unix)", visit_scheme:"http or https (CF-Visitor)", uag:"Your User-Agent", colo:"Data center (IATA airport code)",
   sliver:"Internal routing slice", http:"HTTP version, browser to Cloudflare", loc:"Your country (CF-IPCountry)",
   tls:"TLS version, browser to Cloudflare", sni:"SNI: plaintext = normal, encrypted = ECH, off = none",
-  warp:"Cloudflare WARP on/off", gateway:"Cloudflare Gateway on/off", rbi:"Remote Browser Isolation on/off", kex:"TLS key exchange (X25519MLKEM768 = post-quantum)"
+  warp:"Cloudflare WARP on/off", gateway:"Cloudflare Gateway on/off", rbi:"Remote Browser Isolation on/off",
+  kex:"TLS key exchange (X25519MLKEM768 = post-quantum)"
 };
+const ERRORS = {
+  "520":["Web server returned an unknown error","Origin","The origin sent an empty, malformed or oversized response (crashed app, huge headers)."],
+  "521":["Web server is down","Origin","The origin refused the TCP connection. Server off, or a firewall blocking Cloudflare IPs."],
+  "522":["Connection timed out","Origin / network","The TCP handshake to the origin never completed. Firewall silently dropping Cloudflare IPs, overloaded server, wrong IP."],
+  "523":["Origin is unreachable","Origin / DNS","No route to the origin: wrong IP in the DNS record or a network problem at the origin."],
+  "524":["A timeout occurred","Origin","Connected, but the origin took over 100 s to answer. Long-running request. Enterprise can raise the limit."],
+  "525":["SSL handshake failed","Origin","SSL mode Full/Strict, but the TLS handshake with the origin failed: no cert, no SNI support, cipher mismatch."],
+  "526":["Invalid SSL certificate","Origin","SSL mode Strict and the origin cert is expired, self-signed or does not match the hostname/SNI."],
+  "530":["Origin error (with a 1xxx code)","Config","Always shown with a 1xxx code, most often 1016. Decode that one."],
+  "1000":["DNS points to prohibited IP","Config","A record points at a Cloudflare IP, which would create a loop."],
+  "1001":["DNS resolution error","Config","The hostname is not set up on Cloudflare, or the CNAME target does not exist."],
+  "1003":["Direct IP access not allowed","Visitor","Someone browsed to a Cloudflare IP directly instead of using a hostname."],
+  "1006":["Access denied: your IP is banned","Security","The site owner blocked your IP (IP Access Rules). Same family: 1007, 1008."],
+  "1010":["Browser signature banned","Security","Browser Integrity Check blocked your browser's signature."],
+  "1012":["Access denied","Security","A security rule from the site owner blocked the request."],
+  "1014":["CNAME Cross-User Banned","Config","A proxied CNAME points at a hostname owned by a different Cloudflare account."],
+  "1015":["You are being rate limited","Security","A rate limiting rule fired for your IP."],
+  "1016":["Origin DNS error","Config","Cloudflare cannot resolve the origin: record missing, or the CNAME target does not resolve."],
+  "1020":["Access denied (firewall rule)","Security","A WAF custom rule blocked the request. Search Security Events for the Ray ID."],
+  "1101":["Worker threw exception","Workers","A Cloudflare Worker on this route crashed at runtime."],
+  "1102":["Worker exceeded resource limits","Workers","The Worker ran out of CPU time or memory."]
+};
+const QUIZ = [
+  ["Under Strict SSL, error 526 means...", ["The origin is powered off","The origin certificate is invalid for this hostname","The DNS record is missing","You hit a rate limit"], 1,
+   "526 = Cloudflare reached the origin, but its certificate failed validation (expired, self-signed or wrong name)."],
+  ["This page shows cf-cache-status: DYNAMIC. Why?", ["The origin is down","Cloudflare does not cache HTML by default","The cache was purged","Caching is disabled for the zone"], 1,
+   "By default Cloudflare caches static file types (images, CSS, JS), not HTML. A Cache Rule can change that."],
+  ["Which header should an origin log to get the real visitor IP?", ["The TCP source address","Via","CF-Connecting-IP","Server"], 2,
+   "The TCP source is a Cloudflare IP. Cloudflare puts the visitor's IP in CF-Connecting-IP (and X-Forwarded-For)."],
+  ["A proxied CNAME points to another Cloudflare customer's hostname. Visitors see...", ["1016","1014","522","1020"], 1,
+   "1014 CNAME Cross-User Banned: proxying into another Cloudflare account's hostname is blocked by default."],
+  ["API reads work, but writes fail with 403 code 9109. What do you fix?", ["Rotate the token","The token's permission: Read to Edit","The zone plan","The DNS TTL"], 1,
+   "403 = authenticated but not allowed. A Read-only permission is the usual cause."],
+  ["How can ps.globaldots.cftenant.com (the zone apex) be a CNAME?", ["It can't, it must be an A record","CNAME flattening","Origin Rules","DNSSEC"], 1,
+   "Cloudflare resolves the CNAME target itself and answers with A/AAAA records: CNAME flattening."],
+  ["Which rule type changes the Host header sent to the origin?", ["Cache Rule","Origin Rule","Response header Transform Rule","Page Shield"], 1,
+   "Origin Rules can override the Host header, DNS target, SNI and port. Enterprise can override Host to any name."],
+  ["Your Ray ID ends in -DEL. That tells you...", ["The origin is in Delhi","The request was handled by the New Delhi data center","You are on WARP","The request was blocked"], 1,
+   "The Ray ID suffix is the IATA code of the Cloudflare data center that handled the request."]
+];
 
-// ---- helpers (textContent only: values come from the network) -------------
+// ===== helpers (textContent only: values come from the network) =============
 const $ = id => document.getElementById(id);
+const state = { trace:null, h:null, minMs:null };
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function flag(cc) { return /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => 0x1F1A5 + c.charCodeAt(0))) : ""; }
 function colo(code) { return COLOS[code] ? COLOS[code] + " (" + code + ")" : code; }
 function setStatus(cls, text) { const s = $("status"); s.className = "status " + cls; s.textContent = text; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function getTrace() {
   const r = await fetch("/cdn-cgi/trace?t=" + Date.now(), { cache: "no-store" });
@@ -199,53 +301,27 @@ async function getTrace() {
   return out;
 }
 
-// ---- 1 + 6: trace ---------------------------------------------------------
+// ===== trace: path + raw ====================================================
 async function showTrace() {
-  const t = await getTrace();
+  const t = state.trace = await getTrace();
   $("j-you").textContent = (flag(t.loc) + " " + (t.loc || "")).trim();
   $("j-you2").textContent = "IP " + t.ip + (t.warp && t.warp !== "off" ? " · WARP " + t.warp : "");
   $("j-cf").textContent = colo(t.colo);
-  $("j-cf2").textContent = (t.tls || "") + " · " + (t.http || "") + (t.kex ? " · " + t.kex : "");
+  $("j-cf2").textContent = [t.tls, t.http, t.kex].filter(Boolean).join(" · ");
   const body = $("trace").tBodies[0];
   Object.entries(t).forEach(([k, v]) => {
     const tr = body.insertRow();
     tr.appendChild(el("td", "k", k)); tr.appendChild(el("td", "v", v)); tr.appendChild(el("td", "d", TRACE_INFO[k] || ""));
   });
-  return t;
 }
 
-// ---- 2: latency -----------------------------------------------------------
-async function runLatency() {
-  const btn = $("again"); btn.disabled = true;
-  const bars = $("bars"); bars.textContent = "";
-  const N = 8, times = [];
-  const els = Array.from({ length: N }, () => { const b = el("div", "bar"); b.appendChild(el("span")); bars.appendChild(b); return b; });
-  for (let i = 0; i < N; i++) {
-    const t0 = performance.now();
-    try { await fetch("/cdn-cgi/trace?p=" + Date.now() + i, { cache: "no-store" }); } catch (e) { continue; }
-    const ms = performance.now() - t0; times.push(ms);
-    const max = Math.max(...times, 50);
-    times.forEach((v, j) => { els[j].style.height = Math.max(4, v / max * 80) + "px"; els[j].firstChild.textContent = Math.round(v); });
-  }
-  if (times.length) {
-    const r = v => Math.round(v) + " ms";
-    $("s-min").textContent = r(Math.min(...times));
-    $("s-avg").textContent = r(times.reduce((a, b) => a + b, 0) / times.length);
-    $("s-max").textContent = r(Math.max(...times));
-  }
-  btn.disabled = false;
-}
-$("again").addEventListener("click", runLatency);
-
-// ---- 3 + 4: this page's response headers ----------------------------------
+// ===== this page's response headers ========================================
 async function showHeaders() {
   const r = await fetch(location.href, { method: "HEAD", cache: "no-store" });
+  state.h = r.headers;
+  const order = { cf: 0, gh: 1, fastly: 2, http: 3 }, grp = k => (HDR_INFO[k] || ["http"])[0];
   const body = $("hdrs").tBodies[0];
-  const list = [...r.headers.entries()].sort((a, b) => {
-    const order = { cf: 0, gh: 1, fastly: 2, http: 3 };
-    return (order[(HDR_INFO[a[0]] || ["http"])[0]] - order[(HDR_INFO[b[0]] || ["http"])[0]]) || a[0].localeCompare(b[0]);
-  });
-  list.forEach(([k, v]) => {
+  [...r.headers.entries()].sort((a, b) => (order[grp(a[0])] - order[grp(b[0])]) || a[0].localeCompare(b[0])).forEach(([k, v]) => {
     const info = HDR_INFO[k] || ["http", ""];
     const tr = body.insertRow();
     const kc = el("td", "k"); kc.appendChild(el("span", "tag " + info[0], TAG_NAME[info[0]])); kc.appendChild(document.createTextNode(k));
@@ -253,16 +329,145 @@ async function showHeaders() {
   });
   const ray = r.headers.get("cf-ray");
   if (ray) { $("ray").textContent = ray; $("ray-colo").textContent = colo(ray.split("-").pop()); }
-  const ghId = r.headers.get("x-github-request-id"), fastly = r.headers.get("x-served-by");
+  const ghId = r.headers.get("x-github-request-id"), fastly = r.headers.get("x-served-by"), cs = r.headers.get("cf-cache-status");
   $("j-gh2").textContent = [ghId ? "GitHub request " + ghId.split(":")[0] : "", fastly ? "via Fastly " + fastly.replace(/^cache-/, "") : "",
-                            r.headers.get("cf-cache-status") ? "Cloudflare cache: " + r.headers.get("cf-cache-status") : ""].filter(Boolean).join(" · ");
-  return !!ray;
+                            cs ? "Cloudflare cache: " + cs : ""].filter(Boolean).join(" · ");
 }
 
-// ---- 5: browser -----------------------------------------------------------
+// ===== report card =========================================================
+function reportCard() {
+  const t = state.trace || {}, h = state.h;
+  const checks = [
+    ["Encrypted with HTTPS", location.protocol === "https:", "Our zone's Always Use HTTPS redirects any http:// visit."],
+    ["Latest TLS (1.3)", t.tls === "TLSv1.3", "This zone refuses TLS 1.0 and 1.1 (minimum TLS 1.2)."],
+    ["Modern HTTP (HTTP/2 or HTTP/3)", /http\/(2|3)/i.test(t.http || ""), "HTTP/3 runs over QUIC (UDP) and avoids head-of-line blocking."],
+    ["Post-quantum key exchange", /MLKEM|kyber/i.test(t.kex || ""), "Protects today's traffic from future quantum computers ('harvest now, decrypt later')."],
+    ["Hidden hostname (ECH)", t.sni === "encrypted", "Encrypted Client Hello hides which site you visit from your network."],
+    ["HSTS enforced", !!(h && h.get("strict-transport-security")), "The browser will refuse plain HTTP for this site from now on."],
+    ["Edge close by (under 30 ms)", state.minMs != null && state.minMs < 30, "Anycast routes you to the nearest Cloudflare city."]
+  ];
+  const ul = $("checks"); ul.textContent = "";
+  let pass = 0;
+  checks.forEach(([name, ok, why]) => {
+    if (ok) pass++;
+    const li = el("li"); li.appendChild(el("span", "ic " + (ok ? "y" : "n"), ok ? "✓" : "✗"));
+    const txt = el("div", null, name); txt.appendChild(el("small", null, why)); li.appendChild(txt); ul.appendChild(li);
+  });
+  const p = pass / checks.length;
+  const [g, col] = p === 1 ? ["A+", "var(--ok)"] : p >= .85 ? ["A", "var(--ok)"] : p >= .7 ? ["B", "var(--you)"] : p >= .5 ? ["C", "var(--cf)"] : ["D", "var(--bad)"];
+  const gr = $("grade"); gr.textContent = g; gr.style.borderColor = col; gr.style.color = col; gr.title = pass + " of " + checks.length + " checks passed";
+}
+
+// ===== terminal replay =====================================================
+let replayRun = 0;
+async function replay() {
+  const t = state.trace, h = state.h; if (!t) return;
+  const run = ++replayRun, term = $("term"); term.textContent = "";
+  const g = k => (h && h.get(k)) || "?";
+  const cs = g("cf-cache-status");
+  const lines = [
+    ["dim", "# 1. DNS: where is " + t.h + "?"],
+    ["",    "resolve " + t.h + "  ->  Cloudflare anycast IP (record is proxied)"],
+    ["dim", "# 2. TLS handshake with the nearest edge"],
+    ["",    "ClientHello  SNI=" + (t.sni === "encrypted" ? "(hidden by ECH)" : t.h) + "  ->  " + colo(t.colo)],
+    ["",    "handshake ok: " + t.tls + (t.kex ? "  key exchange " + t.kex : "")],
+    ["dim", "# 3. Your request"],
+    ["req", "GET " + location.pathname + " " + (t.http || "").toUpperCase()],
+    ["req", "Host: " + t.h],
+    ["req", "User-Agent: " + (t.uag || navigator.userAgent).slice(0, 72) + "..."],
+    ["dim", "# 4. Edge " + t.colo + " stamps the request before passing it on"],
+    ["cf",  "CF-Ray: " + g("cf-ray")],
+    ["cf",  "CF-Connecting-IP: " + t.ip],
+    ["cf",  "CF-IPCountry: " + t.loc],
+    ["cf",  "X-Forwarded-Proto: " + t.visit_scheme],
+    ["dim", "# 5. Cache lookup: " + cs + (cs === "HIT" ? " -> served from edge cache, origin skipped" : " -> forward to origin")],
+    ["gh",  "GitHub Pages (Fastly node " + g("x-served-by") + ") -> 200 OK"],
+    ["dim", "# 6. Back to you"],
+    ["res", "HTTP 200  server: " + g("server") + "  content-type: " + g("content-type")]
+  ];
+  const cur = el("span", "cursor", " ");
+  for (const [cls, text] of lines) {
+    const line = el("span", cls); term.appendChild(line); term.appendChild(cur);
+    for (let i = 0; i < text.length; i += 3) { if (run !== replayRun) return; line.textContent = text.slice(0, i + 3); await sleep(12); }
+    term.insertBefore(document.createTextNode("\n"), cur);
+    await sleep(cls === "dim" ? 250 : 80);
+  }
+}
+$("replay-btn").addEventListener("click", replay);
+
+// ===== latency + speed of light ============================================
+async function runLatency() {
+  const btn = $("again"); btn.disabled = true;
+  const bars = $("bars"); bars.textContent = "";
+  const N = 10, times = [];
+  const els = Array.from({ length: N }, () => { const b = el("div", "bar"); b.appendChild(el("span")); bars.appendChild(b); return b; });
+  for (let i = 0; i < N; i++) {
+    const t0 = performance.now();
+    try { await fetch("/cdn-cgi/trace?p=" + Date.now() + i, { cache: "no-store" }); } catch (e) { continue; }
+    times.push(performance.now() - t0);
+    const max = Math.max(...times, 50);
+    times.forEach((v, j) => { els[j].style.height = Math.max(4, v / max * 80) + "px"; els[j].firstChild.textContent = Math.round(v); });
+  }
+  if (times.length) {
+    const r = v => Math.round(v) + " ms", min = Math.min(...times);
+    state.minMs = min;
+    $("s-min").textContent = r(min);
+    $("s-avg").textContent = r(times.reduce((a, b) => a + b, 0) / times.length);
+    $("s-max").textContent = r(Math.max(...times));
+    // light in fibre covers ~200 km per ms; a round trip goes there and back
+    const km = Math.round(min / 2 * 200);
+    const where = state.trace ? colo(state.trace.colo) : "your edge";
+    $("physics").textContent = "Speed-of-light check: light in fibre travels about 200 km per millisecond. Your fastest round trip was " +
+      r(min) + ", so " + where + " can be at most ~" + km.toLocaleString() + " km away from you. " +
+      "Real distance is shorter: routers, Wi-Fi and the TLS work at the edge use up part of that time.";
+    reportCard();
+  }
+  btn.disabled = false;
+}
+$("again").addEventListener("click", runLatency);
+
+// ===== error decoder =======================================================
+function decode(code) {
+  const out = $("dec-out"); out.textContent = "";
+  const e = ERRORS[String(code).trim()];
+  if (!e) { out.appendChild(el("span", null, "No entry for " + code + " here. Try 520-526, 1014, 1016 or 1020.")); return; }
+  out.appendChild(el("div", "t", code + " · " + e[0]));
+  const side = e[1].startsWith("Origin") ? "gh" : e[1] === "Security" ? "fastly" : "cf";
+  out.appendChild(el("span", "tag side " + side, "Look at: " + e[1]));
+  out.appendChild(el("div", null, e[2]));
+}
+Object.keys(ERRORS).forEach(c => { const b = el("button", "ghost", c); b.addEventListener("click", () => { $("dec-in").value = c; decode(c); }); $("chips").appendChild(b); });
+$("dec-go").addEventListener("click", () => decode($("dec-in").value));
+$("dec-in").addEventListener("keydown", e => { if (e.key === "Enter") decode($("dec-in").value); });
+
+// ===== quiz ================================================================
+function buildQuiz() {
+  const box = $("qs"); box.textContent = "";
+  let answered = 0, right = 0;
+  const upd = () => $("qscore").textContent = right + " / " + answered + (answered === QUIZ.length ? (right === QUIZ.length ? "  perfect!" : "  done") : "");
+  QUIZ.forEach(([q, opts, ans, why], qi) => {
+    const d = el("div", "q"); d.appendChild(el("div", "qt", (qi + 1) + ". " + q));
+    const o = el("div", "opts"), w = el("div", "why");
+    opts.forEach((txt, i) => {
+      const b = el("button", null, txt);
+      b.addEventListener("click", () => {
+        if (d.dataset.done) return; d.dataset.done = 1; answered++;
+        if (i === ans) right++; else b.className = "wrong";
+        o.children[ans].className = "right";
+        w.textContent = (i === ans ? "Correct. " : "Not quite. ") + why; upd();
+      });
+      o.appendChild(b);
+    });
+    d.appendChild(o); d.appendChild(w); box.appendChild(d);
+  });
+  upd();
+}
+$("qreset").addEventListener("click", buildQuiz);
+
+// ===== browser =============================================================
 function showBrowser() {
   const c = navigator.connection || {};
-  const items = [
+  [
     ["Time zone", Intl.DateTimeFormat().resolvedOptions().timeZone],
     ["Local time", new Date().toLocaleString()],
     ["Languages", (navigator.languages || [navigator.language]).join(", ")],
@@ -271,24 +476,27 @@ function showBrowser() {
     ["CPU threads", navigator.hardwareConcurrency || "unknown"],
     ["Cookies enabled", navigator.cookieEnabled ? "yes" : "no"],
     ["Do Not Track", navigator.doNotTrack === "1" ? "on" : "off"]
-  ];
-  const g = $("browser");
-  items.forEach(([k, v]) => { const d = el("div", "kv"); d.appendChild(el("div", "k2", k)); d.appendChild(el("div", "v2", String(v))); g.appendChild(d); });
+  ].forEach(([k, v]) => { const d = el("div", "kv"); d.appendChild(el("div", "k2", k)); d.appendChild(el("div", "v2", String(v))); $("browser").appendChild(d); });
 }
 
-// ---- run ------------------------------------------------------------------
+// ===== run =================================================================
 showBrowser();
+buildQuiz();
 (async () => {
-  let viaCf = false;
-  try { viaCf = await showHeaders(); } catch (e) {}
+  try { await showHeaders(); } catch (e) {}
   try {
     await showTrace();
-    setStatus("ok", "Delivered through Cloudflare. All values below are live.");
+    setStatus("ok", "Delivered through Cloudflare. Everything below is live.");
+    reportCard();
+    replay();
     runLatency();
   } catch (e) {
     setStatus("warn", "Not served through Cloudflare (" + e.message + "). Open https://ps.globaldots.cftenant.com/headers/ instead.");
     $("j-you").textContent = $("j-cf").textContent = "n/a";
+    $("term").textContent = "Replay needs the Cloudflare edge. Open this page on ps.globaldots.cftenant.com.";
+    $("physics").textContent = "Needs the Cloudflare edge.";
     $("again").disabled = true;
+    reportCard();
   }
 })();
 </script>
